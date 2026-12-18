@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIPACE - Viga Hiperestática de 3 Vanos con Voladizo</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y ESTILOS BASE (100 % AUTOCONTENIDO)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --color-axial: #2563eb;
+      --color-shear: #dc2626;
+      --color-moment: #16a34a;
+      --color-deflection: #c026d3;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. ESTRUCTURA PRINCIPAL (BARRA LATERAL + PANEL DE RESULTADOS)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Barra lateral izquierda */
+    .sidebar {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      padding: 20px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .param-group {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .param-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .param-group-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .total-length-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background-color: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-hint {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      background-color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .field input.input-invalid {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       3. PANEL PRINCIPAL DE CONTENIDO
+       ========================================================================== */
+    .main-content {
+      padding: 22px 26px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .page-header p {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+    }
+
+    /* Tarjetas de sección */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Contenedor de Canvas responsivo */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: pan-y;
+    }
+
+    /* Tarjetas métricas */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .metric-card.metric-a2 {
+      border-left-color: #0284c7;
+    }
+
+    .metric-card.metric-def {
+      border-left-color: var(--color-deflection);
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Barra de lectura sincronizada del cursor */
+    .probe-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .probe-pos {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .probe-span-tag {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .probe-values {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .probe-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Apilamiento de gráficas */
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Tooltip flotante sobre gráficas */
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: none;
+      min-width: 175px;
+    }
+
+    .chart-tooltip-title {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #93c5fd;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    .chart-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+    }
+
+    /* Mensaje de advertencia sin alert() */
+    .inline-alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       4. DISEÑO RESPONSIVO (TABLET Y MÓVIL)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .main-content {
+        padding: 16px 14px 32px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header h1 {
+        font-size: 1.12rem;
+      }
+
+      .card {
+        padding: 14px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         BARRA LATERAL IZQUIERDA: PARÁMETROS DE ENTRADA
+         ====================================================================== -->
+    <aside class="sidebar" aria-label="Parámetros de entrada de la viga">
+      <div class="sidebar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7h18"></path>
+            <path d="M3 7v10"></path>
+            <path d="M10 7l-2.5 5h5L10 7z"></path>
+            <path d="M17 7l-2.5 5h5L17 7z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">WIPACE · Estructuras</div>
+          <div class="brand-subtitle">Cálculo interactivo en tiempo real</div>
+        </div>
+      </div>
+
+      <!-- 1. Geometría y Longitudes -->
+      <section class="param-group">
+        <div class="param-group-header">
+          <h2 class="param-group-title">1. Geometría y Longitudes (m)</h2>
+          <span id="totalLengthBadge" class="total-length-pill">L = 12.00 m</span>
+        </div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="L1">L1 (m)</label>
+            <input type="number" id="L1" min="0.1" step="0.5" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="L2">L2 (m)</label>
+            <input type="number" id="L2" min="0.1" step="0.5" value="3.0" />
+          </div>
+          <div class="field">
+            <label for="L3">L3 (m)</label>
+            <input type="number" id="L3" min="0.1" step="0.5" value="2.5" />
+          </div>
+          <div class="field">
+            <label for="L4">L4 (m)</label>
+            <input type="number" id="L4" min="0.1" step="0.5" value="2.5" />
+          </div>
+          <div class="field">
+            <label for="L5">L5 (m)</label>
+            <input type="number" id="L5" min="0.1" step="0.5" value="2.0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Cargas Aplicadas -->
+      <section class="param-group">
+        <div class="param-group-header">
+          <h2 class="param-group-title">2. Cargas Aplicadas</h2>
+        </div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="P1">P1 (kN)</label>
+            <input type="number" id="P1" step="1.0" value="10.0" />
+          </div>
+          <div class="field">
+            <label for="q1">q1 (kN/m)</label>
+            <input type="number" id="q1" step="1.0" value="8.0" />
+          </div>
+          <div class="field">
+            <label for="H1">H1 (kN)</label>
+            <input type="number" id="H1" step="1.0" value="5.0" />
+          </div>
+          <div class="field">
+            <label for="H2">H2 (kN)</label>
+            <input type="number" id="H2" step="1.0" value="3.0" />
+          </div>
+          <div class="field">
+            <label for="M1">M1 (kN·m)</label>
+            <input type="number" id="M1" step="1.0" value="4.0" />
+          </div>
+          <div class="field">
+            <label for="M2">M2 (kN·m)</label>
+            <input type="number" id="M2" step="1.0" value="6.0" />
+          </div>
+          <div class="field">
+            <label for="M3">M3 (kN·m)</label>
+            <input type="number" id="M3" step="1.0" value="5.0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Propiedades del Material y Sección -->
+      <section class="param-group">
+        <div class="param-group-header">
+          <h2 class="param-group-title">3. Material y Sección</h2>
+        </div>
+        <div class="input-stack">
+          <div class="field">
+            <label for="E_val">Módulo Elástico E (kN/m²)</label>
+            <input type="number" id="E_val" step="any" value="2.1e8" />
+            <span class="field-hint">Ejemplo: Acero ≈ 2.1e8 kN/m² (210 GPa)</span>
+          </div>
+          <div class="field">
+            <label for="I_val">Momento de Inercia I (m⁴)</label>
+            <input type="number" id="I_val" step="any" value="8.33e-5" />
+            <span class="field-hint">Ejemplo: Perfil IPE 300 ≈ 8.33e-5 m⁴</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botones de acción -->
+      <div class="sidebar-actions">
+        <button type="button" id="recalcBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Calcular Diagramas de Esfuerzos
+        </button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Restablecer valores por defecto
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         PANEL PRINCIPAL: ESQUEMA, MÉTRICAS, DIAGRAMAS Y DEFORMADA
+         ====================================================================== -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1>Web Interactiva para el Cálculo de Estructuras (WIPACE)</h1>
+          <p>Ejercicio: Viga Hiperestática de 3 Vanos con Voladizo</p>
+        </div>
+        <div class="live-badge" title="Los diagramas se actualizan automáticamente al modificar cualquier parámetro">
+          <span class="live-dot"></span>
+          Simulación reactiva activa
+        </div>
+      </header>
+
+      <!-- 1. Esquema Geométrico de la Viga -->
+      <section class="card" aria-labelledby="tituloEsquema">
+        <div class="card-header">
+          <h2 id="tituloEsquema" class="card-title">Esquema Geométrico de la Viga</h2>
+          <span class="card-subtitle">Empotramiento en A · Apoyos móviles en B y C · Voladizo CD</span>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="schematicCanvas" height="270" aria-label="Esquema geométrico de la viga con apoyos y cargas"></canvas>
+        </div>
+      </section>
+
+      <!-- 2. Tarjetas Métricas de Resultados Clave -->
+      <section class="metrics-grid" aria-label="Resultados principales">
+        <div class="metric-card">
+          <span class="metric-label">Incógnita Hiperestática A1</span>
+          <span id="metricA1" class="metric-value">0.000 kN·m</span>
+          <span class="metric-meta">Momento hiperestático en apoyo B</span>
+        </div>
+        <div class="metric-card metric-a2">
+          <span class="metric-label">Incógnita Hiperestática A2</span>
+          <span id="metricA2" class="metric-value">0.000 kN·m</span>
+          <span class="metric-meta">Momento de empotramiento en apoyo A</span>
+        </div>
+        <div class="metric-card metric-def">
+          <span class="metric-label">Flecha máxima calculada</span>
+          <span id="metricMaxV" class="metric-value">0.000 mm</span>
+          <span id="metricMaxVPos" class="metric-meta">En x = 0.00 m</span>
+        </div>
+      </section>
+
+      <!-- 3. Diagramas de Leyes de Esfuerzos (N, V, M) -->
+      <section class="card" aria-labelledby="tituloEsfuerzos">
+        <div class="card-header">
+          <h2 id="tituloEsfuerzos" class="card-title">Diagramas de Leyes de Esfuerzos</h2>
+          <span class="card-subtitle">Desliza el cursor sobre cualquier gráfica para inspeccionar valores exactos</span>
+        </div>
+
+        <!-- Barra de inspección sincronizada -->
+        <div class="probe-bar" id="probeBar">
+          <div>
+            <span class="probe-pos" id="probeX">x = 0.000 m</span>
+            <span class="probe-span-tag" id="probeSpan">Tramo A–P1</span>
+          </div>
+          <div class="probe-values">
+            <span class="probe-chip" style="color: var(--color-axial);">
+              <span class="dot-swatch" style="background: var(--color-axial);"></span>
+              <span id="probeN">N = 0.000 kN</span>
+            </span>
+            <span class="probe-chip" style="color: var(--color-shear);">
+              <span class="dot-swatch" style="background: var(--color-shear);"></span>
+              <span id="probeV">V = 0.000 kN</span>
+            </span>
+            <span class="probe-chip" style="color: var(--color-moment);">
+              <span class="dot-swatch" style="background: var(--color-moment);"></span>
+              <span id="probeM">M = 0.000 kN·m</span>
+            </span>
+            <span class="probe-chip" style="color: var(--color-deflection);">
+              <span class="dot-swatch" style="background: var(--color-deflection);"></span>
+              <span id="probeDef">v = 0.000 mm</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="charts-stack">
+          <div class="canvas-wrapper">
+            <canvas id="canvasN" height="190" aria-label="Ley de Esfuerzos Axiles N(x)"></canvas>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasV" height="190" aria-label="Ley de Esfuerzos Cortantes V(x)"></canvas>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasM" height="215" aria-label="Ley de Momentos Flectores M(x)"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Cálculo de la Deformada de la Viga -->
+      <section class="card" aria-labelledby="tituloDeformada">
+        <div class="card-header">
+          <h2 id="tituloDeformada" class="card-title">Cálculo de la Deformada de la Viga v(x)</h2>
+          <span class="card-subtitle">Doble integración numérica acumulada de M(x) / (E·I)</span>
+        </div>
+
+        <div id="eiWarning" class="inline-alert" role="status">
+          El Módulo Elástico <strong>E</strong> y el Momento de Inercia <strong>I</strong> deben ser estrictamente mayores que 0 para calcular la deformada.
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="canvasDef" height="225" aria-label="Deformada de la viga v(x) en milímetros"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tooltip flotante sincronizado -->
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * APLICACIÓN WIPACE - VIGA HIPERESTÁTICA DE 3 VANOS CON VOLADIZO
+     * Réplica exacta de la lógica estructural, geometría y convenios del script
+     * Python (Streamlit + Matplotlib) en JavaScript puro y HTML5 Canvas.
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      // Valores por defecto idénticos al script original
+      const DEFAULTS = {
+        L1: 2.0,
+        L2: 3.0,
+        L3: 2.5,
+        L4: 2.5,
+        L5: 2.0,
+        P1: 10.0,
+        H1: 5.0,
+        H2: 3.0,
+        M1: 4.0,
+        M2: 6.0,
+        M3: 5.0,
+        q1: 8.0,
+        E_val: 2.1e8,
+        I_val: 8.33e-5,
+      };
+
+      // Estado actual de parámetros
+      const state = { ...DEFAULTS };
+
+      // Estado de resultados calculados (1000 puntos como np.linspace(0, L_total, 1000))
+      let simData = {
+        L_total: 12.0,
+        xB: 5.0,
+        xC: 10.0,
+        xD: 12.0,
+        x_M2: 7.5,
+        A1: 0,
+        A2: 0,
+        x: new Float64Array(1000),
+        N: new Float64Array(1000),
+        V: new Float64Array(1000),
+        M: new Float64Array(1000),
+        v_mm: new Float64Array(1000),
+        validEI: true,
+        maxV: 0,
+        maxVx: 0,
+      };
+
+      // Índice activo del cursor (0..999) o null si no hay hover
+      let hoverIndex = null;
+
+      // Referencias DOM
+      const inputIds = Object.keys(DEFAULTS);
+      const inputs = {};
+      inputIds.forEach((id) => {
+        inputs[id] = document.getElementById(id);
+      });
+
+      const totalLengthBadge = document.getElementById('totalLengthBadge');
+      const metricA1 = document.getElementById('metricA1');
+      const metricA2 = document.getElementById('metricA2');
+      const metricMaxV = document.getElementById('metricMaxV');
+      const metricMaxVPos = document.getElementById('metricMaxVPos');
+      const eiWarning = document.getElementById('eiWarning');
+
+      const probeX = document.getElementById('probeX');
+      const probeSpan = document.getElementById('probeSpan');
+      const probeN = document.getElementById('probeN');
+      const probeV = document.getElementById('probeV');
+      const probeM = document.getElementById('probeM');
+      const probeDef = document.getElementById('probeDef');
+      const chartTooltip = document.getElementById('chartTooltip');
+
+      const schematicCanvas = document.getElementById('schematicCanvas');
+      const canvasN = document.getElementById('canvasN');
+      const canvasV = document.getElementById('canvasV');
+      const canvasM = document.getElementById('canvasM');
+      const canvasDef = document.getElementById('canvasDef');
+
+      // Metadatos de geometría de trazado por cada gráfica para mapear puntero <-> x
+      const plotLayouts = {};
+
+      /**
+       * Ajusta un elemento <canvas> al tamaño real de su contenedor y al devicePixelRatio
+       * para lograr nitidez Retina / 4K sin borrosidad.
+       */
+      function setupHiDPICanvas(canvas, cssHeight) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const width = Math.max(280, Math.floor(rect.width));
+        const height = cssHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+        }
+        canvas.style.height = height + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height };
+      }
+
+      /**
+       * Motor de cálculo estructural: replica exactamente las ecuaciones del script Python.
+       */
+      function computeStructure() {
+        const { L1, L2, L3, L4, L5, P1, H1, H2, M1, M2, M3, q1, E_val, I_val } = state;
+
+        const L_total = L1 + L2 + L3 + L4 + L5;
+        const xB = L1 + L2;
+        const xC = L1 + L2 + L3 + L4;
+        const xD = L_total;
+        const x_M2 = L1 + L2 + L3;
+
+        // Incógnitas hiperestáticas A1 y A2
+        const num_A1 =
+          3 * M1 * (L1 + L2) +
+          (3 * (-P1) * Math.pow(L1, 2) * L2) / (L1 + L2) +
+          2 * (L3 + L4) * ((q1 * Math.pow(L5, 2)) / 2 + M3) +
+          (2 * (-M2) * (2 * Math.pow(L4, 2) - Math.pow(L3, 2) - 2 * L3 * L4)) / (L3 + L4);
+
+        const den_A1 = 3 * L1 + 3 * L2 + 4 * L3 + 4 * L4;
+        const A1 = -num_A1 / den_A1;
+        const A2 = -0.5 * (
+          A1 + M1 + ((-P1) * L1 * L2 * (L1 + 2 * L2)) / Math.pow(L1 + L2, 2)
+        );
+
+        const nPts = 1000;
+        const x = new Float64Array(nPts);
+        const N = new Float64Array(nPts);
+        const V = new Float64Array(nPts);
+        const M = new Float64Array(nPts);
+        const v_mm = new Float64Array(nPts);
+
+        for (let i = 0; i < nPts; i++) {
+          const xi = (i / (nPts - 1)) * L_total;
+          x[i] = xi;
+
+          // Esfuerzo axil N(x)
+          if (xi < L1) {
+            N[i] = H1 + H2;
+          } else {
+            N[i] = H2;
+          }
+
+          // Cortante V(x) y Momento Flector M(x) por tramos
+          if (xi < L1) {
+            V[i] = A2 / (L1 + L2) - (-P1 * L2) / (L1 + L2) - (M1 + A1) / (L1 + L2);
+            M[i] =
+              -A2 * (1 - xi / (L1 + L2)) -
+              (M1 + A1) * (xi / (L1 + L2)) -
+              (xi * (-P1 * L2)) / (L1 + L2);
+          } else if (xi < L1 + L2) {
+            V[i] = A2 / (L1 + L2) + (-P1 * L1) / (L1 + L2) - (M1 + A1) / (L1 + L2);
+            M[i] =
+              -A2 * (1 - xi / (L1 + L2)) -
+              (M1 + A1) * (xi / (L1 + L2)) -
+              ((L1 + L2 - xi) * (-P1 * L1)) / (L1 + L2);
+          } else if (xi < L1 + L2 + L3) {
+            V[i] =
+              A1 / (L3 + L4) +
+              -M2 / (L3 + L4) -
+              ((q1 * Math.pow(L5, 2)) / 2 + M3) / (L3 + L4);
+            M[i] =
+              -A1 * (1 - (xi - L1 - L2) / (L3 + L4)) -
+              (((q1 * Math.pow(L5, 2)) / 2 + M3) * (xi - L1 - L2)) / (L3 + L4) -
+              (M2 * (xi - L1 - L2)) / (L3 + L4);
+          } else if (xi < L1 + L2 + L3 + L4) {
+            V[i] =
+              A1 / (L3 + L4) +
+              -M2 / (L3 + L4) -
+              ((q1 * Math.pow(L5, 2)) / 2 + M3) / (L3 + L4);
+            M[i] =
+              -A1 * (1 - (xi - L1 - L2) / (L3 + L4)) -
+              (((q1 * Math.pow(L5, 2)) / 2 - M3) * (xi - L1 - L2)) / (L3 + L4) +
+              (M2 * (L1 + L2 + L3 + L4 - xi)) / (L3 + L4);
+          } else {
+            V[i] = q1 * (L_total - xi);
+            M[i] = (-q1 * Math.pow(L_total - xi, 2)) / 2 + M3;
+          }
+        }
+
+        // Doble integración numérica acumulada para la deformada v(x)
+        const validEI = Number.isFinite(E_val) && Number.isFinite(I_val) && E_val > 0 && I_val > 0;
+        let maxV = 0;
+        let maxVx = 0;
+
+        if (validEI) {
+          const dx = x[1] - x[0];
+          const EI = E_val * I_val;
+          let cumTheta = 0;
+          let cumV = 0;
+
+          for (let i = 0; i < nPts; i++) {
+            cumTheta += (M[i] / EI) * dx;
+            cumV += cumTheta * dx;
+            const defMm = cumV * 1000;
+            v_mm[i] = defMm;
+
+            if (Math.abs(defMm) > maxV) {
+              maxV = Math.abs(defMm);
+              maxVx = x[i];
+            }
+          }
+        }
+
+        simData = {
+          L_total,
+          xB,
+          xC,
+          xD,
+          x_M2,
+          A1,
+          A2,
+          x,
+          N,
+          V,
+          M,
+          v_mm,
+          validEI,
+          maxV,
+          maxVx,
+        };
+
+        // Actualizar indicadores numéricos en interfaz
+        totalLengthBadge.textContent = `L = ${L_total.toFixed(2)} m`;
+        metricA1.textContent = `${A1.toFixed(3)} kN·m`;
+        metricA2.textContent = `${A2.toFixed(3)} kN·m`;
+
+        if (validEI) {
+          eiWarning.style.display = 'none';
+          metricMaxV.textContent = `${maxV.toFixed(3)} mm`;
+          metricMaxVPos.textContent = `En x = ${maxVx.toFixed(2)} m`;
+        } else {
+          eiWarning.style.display = 'block';
+          metricMaxV.textContent = '— mm';
+          metricMaxVPos.textContent = 'Requiere E > 0 e I > 0';
+        }
+      }
+
+      /**
+       * Dibuja una flecha recta estilizada entre (x1, y1) y (x2, y2).
+       */
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2, headLen = 8, headWidth = 5) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return;
+
+        const ux = dx / len;
+        const uy = dy / len;
+        const px = -uy;
+        const py = ux;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+
+        // Cuerpo de la flecha
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - ux * (headLen * 0.7), y2 - uy * (headLen * 0.7));
+        ctx.stroke();
+
+        // Punta de flecha
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * headLen + px * headWidth, y2 - uy * headLen + py * headWidth);
+        ctx.lineTo(x2 - ux * headLen - px * headWidth, y2 - uy * headLen - py * headWidth);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja un arco de momento puntual M1, M2 o M3 con sentido según su signo:
+       * M > 0: Antihorario (-20° a 200°) | M < 0: Horario (200° a -20°).
+       */
+      function drawMomentArc(ctx, cx, cy, M_val, label) {
+        if (M_val === 0) return;
+
+        const color = '#006400'; // darkgreen
+        const r = 24;
+        const startAngle = M_val > 0 ? -Math.PI / 9 : (10 * Math.PI) / 9;
+        const endAngle = M_val > 0 ? (10 * Math.PI) / 9 : -Math.PI / 9;
+        const steps = 40;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const a = startAngle + ((endAngle - startAngle) * i) / steps;
+          pts.push({
+            x: cx + r * Math.cos(a),
+            y: cy - r * Math.sin(a), // Eje Y invertido en canvas respecto a Matplotlib
+          });
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+
+        // Punta de flecha en el extremo final del arco
+        const last = pts[pts.length - 1];
+        const prev = pts[pts.length - 3];
+        drawArrow(ctx, prev.x, prev.y, last.x, last.y, color, 2, 8, 4.5);
+
+        // Etiqueta superior del momento
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`${label}=${M_val} kN·m`, cx, cy - r - 8);
+        ctx.restore();
+      }
+
+      /**
+       * Renderiza el Esquema Geométrico Superior en el canvas de alta resolución.
+       */
+      function drawSchematic() {
+        const { ctx, width, height } = setupHiDPICanvas(schematicCanvas, 270);
+        const { L1, L2, L3, L4, L5, P1, H1, H2, M1, M2, M3, q1 } = state;
+        const { L_total, xB, xC, xD, x_M2 } = simData;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Márgenes horizontales generosos para H2 en D, etiquetas y empotramiento en A
+        const padLeft = Math.max(54, width * 0.07);
+        const padRight = Math.max(76, width * 0.09);
+        const drawWidth = Math.max(100, width - padLeft - padRight);
+        const beamY = Math.round(height * 0.45);
+
+        const toX = (worldX) => padLeft + (worldX / L_total) * drawWidth;
+
+        const pxA = toX(0);
+        const pxP1 = toX(L1);
+        const pxB = toX(xB);
+        const pxM2 = toX(x_M2);
+        const pxC = toX(xC);
+        const pxD = toX(xD);
+
+        // 1. Eje principal de la viga (0 a L_total)
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(pxA, beamY);
+        ctx.lineTo(pxD, beamY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Apoyo A: Empotramiento rayado en x = 0
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(pxA, beamY - 24);
+        ctx.lineTo(pxA, beamY + 24);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < 7; i++) {
+          const yh = beamY - 24 + (48 * i) / 6;
+          ctx.beginPath();
+          ctx.moveTo(pxA, yh);
+          ctx.lineTo(pxA - 10, yh + 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Apoyos móviles en B y C (triángulo + base horizontal)
+        [pxB, pxC].forEach((pxSup) => {
+          ctx.save();
+          ctx.strokeStyle = '#0f172a';
+          ctx.fillStyle = '#f8fafc';
+          ctx.lineWidth = 1.8;
+
+          ctx.beginPath();
+          ctx.moveTo(pxSup, beamY + 1);
+          ctx.lineTo(pxSup - 11, beamY + 19);
+          ctx.lineTo(pxSup + 11, beamY + 19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Base del apoyo móvil
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(pxSup - 15, beamY + 20);
+          ctx.lineTo(pxSup + 15, beamY + 20);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 4. Etiquetas de nodos A, B, C, D
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 13px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const nodeLabelY = beamY + 28;
+        ctx.fillText('A', pxA, nodeLabelY);
+        ctx.fillText('B', pxB, nodeLabelY);
+        ctx.fillText('C', pxC, nodeLabelY);
+        ctx.fillText('D', pxD, nodeLabelY);
+        ctx.restore();
+
+        // 5. Carga vertical puntual P1 en x = L1 (en rojo)
+        if (P1 !== 0) {
+          const red = '#dc2626';
+          drawArrow(ctx, pxP1, beamY + 58, pxP1, beamY + 3, red, 2.2, 8, 5);
+          ctx.save();
+          ctx.fillStyle = red;
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`P1=${P1} kN`, pxP1, beamY + 62);
+          ctx.restore();
+        }
+
+        // 6. Fuerzas horizontales H1 (en L1) y H2 (en xD) en azul
+        const blue = '#2563eb';
+        const yH = beamY - 17;
+        const dxH = 38;
+
+        if (H1 !== 0) {
+          const xStart = H1 > 0 ? pxP1 - dxH : pxP1 + dxH;
+          const xEnd = pxP1;
+          drawArrow(ctx, xStart, yH, xEnd, yH, blue, 2, 7, 4.5);
+
+          ctx.save();
+          ctx.fillStyle = blue;
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`H1=${H1} kN`, (xStart + xEnd) / 2, yH - 6);
+          ctx.restore();
+        }
+
+        if (H2 !== 0) {
+          const xStart = H2 > 0 ? pxD : pxD + dxH;
+          const xEnd = H2 > 0 ? pxD + dxH : pxD;
+          drawArrow(ctx, xStart, yH, xEnd, yH, blue, 2, 7, 4.5);
+
+          ctx.save();
+          ctx.fillStyle = blue;
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`H2=${H2} kN`, (xStart + xEnd) / 2, yH - 6);
+          ctx.restore();
+        }
+
+        // 7. Carga distribuida q1 en el voladizo CD (en morado)
+        if (q1 !== 0) {
+          const purple = '#7e22ce';
+          const topQ = beamY - 36;
+          const numArrows = 8;
+
+          for (let i = 0; i < numArrows; i++) {
+            const xq = pxC + ((pxD - pxC) * i) / (numArrows - 1);
+            drawArrow(ctx, xq, topQ, xq, beamY - 2, purple, 1.4, 6, 3.5);
+          }
+
+          ctx.save();
+          ctx.strokeStyle = purple;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(pxC, topQ);
+          ctx.lineTo(pxD, topQ);
+          ctx.stroke();
+
+          ctx.fillStyle = purple;
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`q1=${q1} kN/m`, (pxC + pxD) / 2, topQ - 6);
+          ctx.restore();
+        }
+
+        // 8. Momentos puntuales M1 (en B), M2 (en L1+L2+L3) y M3 (en D) en verde oscuro
+        drawMomentArc(ctx, pxB, beamY, M1, 'M1');
+        drawMomentArc(ctx, pxM2, beamY, M2, 'M2');
+        drawMomentArc(ctx, pxD, beamY, M3, 'M3');
+
+        // 9. Cotas inferiores de longitud L1..L5
+        const yCota = height - 28;
+        const cotaWorld = [0, L1, L1 + L2, L1 + L2 + L3, L1 + L2 + L3 + L4, L_total];
+        const etiquetas = ['L1', 'L2', 'L3', 'L4', 'L5'];
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.fillStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (let i = 0; i < etiquetas.length; i++) {
+          const cx1 = toX(cotaWorld[i]);
+          const cx2 = toX(cotaWorld[i + 1]);
+
+          // Línea de cota horizontal
+          ctx.beginPath();
+          ctx.moveTo(cx1, yCota);
+          ctx.lineTo(cx2, yCota);
+          ctx.stroke();
+
+          // Marcas verticales extremas (estilo 'k|-')
+          ctx.beginPath();
+          ctx.moveTo(cx1, yCota - 4);
+          ctx.lineTo(cx1, yCota + 4);
+          ctx.moveTo(cx2, yCota - 4);
+          ctx.lineTo(cx2, yCota + 4);
+          ctx.stroke();
+
+          ctx.fillText(etiquetas[i], (cx1 + cx2) / 2, yCota + 6);
+        }
+        ctx.restore();
+
+        // Línea guía vertical en el esquema si el usuario está inspeccionando una gráfica
+        if (hoverIndex !== null) {
+          const hx = toX(simData.x[hoverIndex]);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(hx, 14);
+          ctx.lineTo(hx, height - 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Calcula marcas limpias para los ejes numéricos.
+       */
+      function computeTicks(minVal, maxVal, targetCount = 5) {
+        let min = minVal;
+        let max = maxVal;
+
+        if (!Number.isFinite(min) || !Number.isFinite(max)) {
+          min = -1;
+          max = 1;
+        }
+
+        if (Math.abs(max - min) < 1e-12) {
+          const pad = Math.abs(min) > 1e-9 ? Math.abs(min) * 0.25 : 1;
+          min -= pad;
+          max += pad;
+        } else {
+          const margin = (max - min) * 0.12;
+          min -= margin;
+          max += margin;
+        }
+
+        // Asegurar que 0 esté incluido si está cerca o dentro del rango
+        if (min > 0 && min < (max - min) * 0.4) min = 0;
+        if (max < 0 && Math.abs(max) < (max - min) * 0.4) max = 0;
+
+        const rawStep = (max - min) / (targetCount - 1);
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const residual = rawStep / mag;
+        let niceStep;
+        if (residual <= 1.2) niceStep = 1 * mag;
+        else if (residual <= 2.5) niceStep = 2 * mag;
+        else if (residual <= 5.5) niceStep = 5 * mag;
+        else niceStep = 10 * mag;
+
+        const niceMin = Math.floor(min / niceStep) * niceStep;
+        const niceMax = Math.ceil(max / niceStep) * niceStep;
+
+        const ticks = [];
+        for (let v = niceMin; v <= niceMax + niceStep * 0.25; v += niceStep) {
+          ticks.push(Math.abs(v) < 1e-12 ? 0 : v);
+        }
+        return { min: niceMin, max: niceMax, ticks };
+      }
+
+      /**
+       * Formatea etiquetas del eje Y de forma compacta y legible.
+       */
+      function formatAxisNumber(val) {
+        if (Math.abs(val) < 1e-10) return '0';
+        const abs = Math.abs(val);
+        if (abs >= 100) return val.toFixed(0);
+        if (abs >= 10) return val.toFixed(1);
+        if (abs >= 1) return val.toFixed(2);
+        return val.toFixed(3);
+      }
+
+      /**
+       * Renderiza una gráfica de esfuerzo o deformada en Canvas de alta resolución.
+       */
+      function drawDiagramChart(canvas, config) {
+        const {
+          id,
+          title,
+          yLabel,
+          xLabel,
+          values,
+          strokeColor,
+          fillColor,
+          invertY = false,
+          showSupports = false,
+          showNeutralAxis = false,
+          disabledMessage = null,
+        } = config;
+
+        const cssHeight = xLabel ? 220 : 190;
+        const { ctx, width, height } = setupHiDPICanvas(canvas, cssHeight);
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 66;
+        const padRight = 24;
+        const padTop = 32;
+        const padBottom = xLabel ? 42 : 24;
+
+        const plotW = Math.max(80, width - padLeft - padRight);
+        const plotH = Math.max(60, height - padTop - padBottom);
+
+        plotLayouts[id] = { padLeft, plotW, width };
+
+        // Título superior de la gráfica
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 13px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(title, padLeft + plotW / 2, 9);
+        ctx.restore();
+
+        if (disabledMessage) {
+          ctx.save();
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 13px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(disabledMessage, padLeft + plotW / 2, padTop + plotH / 2);
+          ctx.restore();
+          return;
+        }
+
+        // Rango de valores Y
+        let minVal = Infinity;
+        let maxVal = -Infinity;
+        for (let i = 0; i < values.length; i++) {
+          const v = values[i];
+          if (v < minVal) minVal = v;
+          if (v > maxVal) maxVal = v;
+        }
+        if (showSupports) {
+          minVal = Math.min(minVal, 0);
+          maxVal = Math.max(maxVal, 0);
+        }
+
+        const { min: yMin, max: yMax, ticks: yTicks } = computeTicks(minVal, maxVal, 5);
+        const ySpan = yMax - yMin || 1;
+        const L_total = simData.L_total;
+
+        const toCanvasX = (wx) => padLeft + (wx / L_total) * plotW;
+        const toCanvasY = (wy) => {
+          const norm = (wy - yMin) / ySpan;
+          // Si invertY = true, valores positivos van hacia abajo (convenio de flectores/flechas)
+          return invertY ? padTop + norm * plotH : padTop + (1 - norm) * plotH;
+        };
+
+        // Rejilla horizontal y etiquetas Y
+        ctx.save();
+        ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        yTicks.forEach((tVal) => {
+          const cy = toCanvasY(tVal);
+          if (cy < padTop - 2 || cy > padTop + plotH + 2) return;
+
+          ctx.strokeStyle = Math.abs(tVal) < 1e-10 ? '#94a3b8' : '#e2e8f0';
+          ctx.lineWidth = Math.abs(tVal) < 1e-10 ? 1.2 : 1;
+          ctx.setLineDash(Math.abs(tVal) < 1e-10 ? [] : [4, 4]);
+
+          ctx.beginPath();
+          ctx.moveTo(padLeft, cy);
+          ctx.lineTo(padLeft + plotW, cy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.fillText(formatAxisNumber(tVal), padLeft - 8, cy);
+        });
+        ctx.restore();
+
+        // Rejilla vertical en puntos característicos (0, L1, xB, x_M2, xC, xD)
+        const keyX = [0, state.L1, simData.xB, simData.x_M2, simData.xC, simData.xD];
+        const uniqueKeyX = keyX.filter((val, idx, arr) => idx === 0 || Math.abs(val - arr[idx - 1]) > 1e-6);
+
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        uniqueKeyX.forEach((kx) => {
+          const cx = toCanvasX(kx);
+          ctx.beginPath();
+          ctx.moveTo(cx, padTop);
+          ctx.lineTo(cx, padTop + plotH);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Marco del área de trazado
+        ctx.save();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padLeft, padTop, plotW, plotH);
+        ctx.restore();
+
+        // Etiqueta vertical del eje Y
+        ctx.save();
+        ctx.translate(16, padTop + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+
+        // Etiquetas del eje X (si corresponde)
+        if (xLabel) {
+          ctx.save();
+          ctx.fillStyle = '#475569';
+          ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          const xTicksCount = 6;
+          for (let i = 0; i <= xTicksCount; i++) {
+            const wx = (L_total * i) / xTicksCount;
+            const cx = toCanvasX(wx);
+            ctx.fillText(wx.toFixed(1), cx, padTop + plotH + 6);
+          }
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
+          ctx.fillText(xLabel, padLeft + plotW / 2, padTop + plotH + 22);
+          ctx.restore();
+        }
+
+        // Eje neutro discontinuo para la deformada
+        const zeroY = Math.max(padTop, Math.min(padTop + plotH, toCanvasY(0)));
+        if (showNeutralAxis) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, toCanvasY(0));
+          ctx.lineTo(padLeft + plotW, toCanvasY(0));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Área rellena bajo/sobre la curva respecto a y = 0
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padLeft, padTop, plotW, plotH);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(simData.x[0]), zeroY);
+        for (let i = 0; i < values.length; i++) {
+          ctx.lineTo(toCanvasX(simData.x[i]), toCanvasY(values[i]));
+        }
+        ctx.lineTo(toCanvasX(simData.x[values.length - 1]), zeroY);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        // Trazo principal de la ley
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(simData.x[0]), toCanvasY(values[0]));
+        for (let i = 1; i < values.length; i++) {
+          ctx.lineTo(toCanvasX(simData.x[i]), toCanvasY(values[i]));
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2.1;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Puntos negros en los apoyos A, B y C en el gráfico de deformada
+        if (showSupports) {
+          const supportXs = [0, simData.xB, simData.xC];
+          const cyZero = toCanvasY(0);
+          ctx.fillStyle = '#0f172a';
+          supportXs.forEach((sx) => {
+            ctx.beginPath();
+            ctx.arc(toCanvasX(sx), cyZero, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Cursor vertical y punto resaltado si el usuario está inspeccionando
+        if (hoverIndex !== null) {
+          const hx = toCanvasX(simData.x[hoverIndex]);
+          const hy = toCanvasY(values[hoverIndex]);
+
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(hx, padTop);
+          ctx.lineTo(hx, padTop + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Determina el nombre descriptivo del tramo para una posición x dada.
+       */
+      function getSpanDescription(xi) {
+        const { L1, L2, L3, L4 } = state;
+        if (xi < L1) return 'Tramo A–P1 (Vano 1)';
+        if (xi < L1 + L2) return 'Tramo P1–B (Vano 1)';
+        if (xi < L1 + L2 + L3) return 'Tramo B–M2 (Vano 2)';
+        if (xi < L1 + L2 + L3 + L4) return 'Tramo M2–C (Vano 2)';
+        return 'Voladizo C–D';
+      }
+
+      /**
+       * Actualiza la barra superior de lectura y el tooltip flotante según hoverIndex.
+       */
+      function updateProbeUI(clientX, clientY) {
+        const idx = hoverIndex !== null ? hoverIndex : 0;
+        const xi = simData.x[idx];
+        const ni = simData.N[idx];
+        const vi = simData.V[idx];
+        const mi = simData.M[idx];
+        const di = simData.validEI ? simData.v_mm[idx] : null;
+
+        probeX.textContent = `x = ${xi.toFixed(3)} m`;
+        probeSpan.textContent = getSpanDescription(xi);
+        probeN.textContent = `N = ${ni.toFixed(3)} kN`;
+        probeV.textContent = `V = ${vi.toFixed(3)} kN`;
+        probeM.textContent = `M = ${mi.toFixed(3)} kN·m`;
+        probeDef.textContent = di !== null ? `v = ${di.toFixed(3)} mm` : 'v = — mm';
+
+        if (hoverIndex !== null && typeof clientX === 'number' && typeof clientY === 'number') {
+          chartTooltip.innerHTML = `
+            <div class="chart-tooltip-title">x = ${xi.toFixed(3)} m · ${getSpanDescription(xi)}</div>
+            <div class="chart-tooltip-row"><span style="color:#60a5fa;">Axil N(x):</span><span>${ni.toFixed(3)} kN</span></div>
+            <div class="chart-tooltip-row"><span style="color:#f87171;">Cortante V(x):</span><span>${vi.toFixed(3)} kN</span></div>
+            <div class="chart-tooltip-row"><span style="color:#4ade80;">Flector M(x):</span><span>${mi.toFixed(3)} kN·m</span></div>
+            <div class="chart-tooltip-row"><span style="color:#e879f9;">Flecha v(x):</span><span>${di !== null ? di.toFixed(3) + ' mm' : '—'}</span></div>
+          `;
+          chartTooltip.style.display = 'block';
+
+          const tipRect = chartTooltip.getBoundingClientRect();
+          let left = clientX + 14;
+          let top = clientY - tipRect.height - 12;
+
+          if (left + tipRect.width > window.innerWidth - 10) {
+            left = clientX - tipRect.width - 14;
+          }
+          if (top < 10) {
+            top = clientY + 16;
+          }
+          chartTooltip.style.left = `${Math.max(8, left)}px`;
+          chartTooltip.style.top = `${Math.max(8, top)}px`;
+        } else {
+          chartTooltip.style.display = 'none';
+        }
+      }
+
+      /**
+       * Renderiza todos los lienzos (esquema + 4 gráficas).
+       */
+      function renderAll() {
+        drawSchematic();
+
+        drawDiagramChart(canvasN, {
+          id: 'N',
+          title: 'Ley de Esfuerzos Axiles N(x)',
+          yLabel: 'Axil N (kN)',
+          xLabel: null,
+          values: simData.N,
+          strokeColor: '#2563eb',
+          fillColor: 'rgba(37, 99, 235, 0.14)',
+          invertY: false,
+        });
+
+        drawDiagramChart(canvasV, {
+          id: 'V',
+          title: 'Ley de Esfuerzos Cortantes V(x)',
+          yLabel: 'Cortante V (kN)',
+          xLabel: null,
+          values: simData.V,
+          strokeColor: '#dc2626',
+          fillColor: 'rgba(220, 38, 38, 0.14)',
+          invertY: false,
+        });
+
+        drawDiagramChart(canvasM, {
+          id: 'M',
+          title: 'Ley de Momentos Flectores M(x) (Convenio: + hacia abajo)',
+          yLabel: 'Flector M (kN·m)',
+          xLabel: 'Posición x (m)',
+          values: simData.M,
+          strokeColor: '#16a34a',
+          fillColor: 'rgba(22, 163, 74, 0.14)',
+          invertY: true,
+        });
+
+        drawDiagramChart(canvasDef, {
+          id: 'Def',
+          title: 'Deformada de la Viga v(x)',
+          yLabel: 'Flecha v (mm)',
+          xLabel: 'Posición x (m)',
+          values: simData.v_mm,
+          strokeColor: '#c026d3',
+          fillColor: 'rgba(192, 38, 211, 0.10)',
+          invertY: true,
+          showSupports: true,
+          showNeutralAxis: true,
+          disabledMessage: simData.validEI
+            ? null
+            : 'Introduce valores positivos para E e I en la barra lateral para visualizar la deformada.',
+        });
+      }
+
+      /**
+       * Conecta eventos de ratón y pantalla táctil a cada canvas de gráfica
+       * para sincronizar el cursor vertical en todos los diagramas.
+       */
+      function bindChartInteraction(canvas, layoutId) {
+        function handlePointer(clientX, clientY) {
+          const layout = plotLayouts[layoutId];
+          if (!layout) return;
+          const rect = canvas.getBoundingClientRect();
+          const localX = clientX - rect.left;
+          const ratio = Math.max(0, Math.min(1, (localX - layout.padLeft) / layout.plotW));
+          hoverIndex = Math.round(ratio * (simData.x.length - 1));
+          updateProbeUI(clientX, clientY);
+          renderAll();
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+          handlePointer(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          hoverIndex = null;
+          updateProbeUI(null, null);
+          renderAll();
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 0) {
+            const t = e.touches[0];
+            handlePointer(t.clientX, t.clientY);
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 0) {
+            const t = e.touches[0];
+            handlePointer(t.clientX, t.clientY);
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+          hoverIndex = null;
+          updateProbeUI(null, null);
+          renderAll();
+        });
+      }
+
+      /**
+       * Lee y valida las entradas de la barra lateral y dispara el recálculo inmediato.
+       */
+      function syncInputsAndRecalculate(enforceClamp = false) {
+        const lengthKeys = ['L1', 'L2', 'L3', 'L4', 'L5'];
+
+        inputIds.forEach((id) => {
+          const el = inputs[id];
+          const parsed = parseFloat(el.value);
+
+          if (lengthKeys.includes(id)) {
+            if (Number.isFinite(parsed) && parsed >= 0.1) {
+              state[id] = parsed;
+              el.classList.remove('input-invalid');
+            } else {
+              if (enforceClamp) {
+                state[id] = 0.1;
+                el.value = '0.1';
+                el.classList.remove('input-invalid');
+              } else {
+                state[id] = 0.1;
+                el.classList.add('input-invalid');
+              }
+            }
+          } else if (id === 'E_val' || id === 'I_val') {
+            if (Number.isFinite(parsed) && parsed > 0) {
+              state[id] = parsed;
+              el.classList.remove('input-invalid');
+            } else {
+              state[id] = Number.isFinite(parsed) ? parsed : 0;
+              el.classList.add('input-invalid');
+            }
+          } else {
+            // Cargas: si el campo está temporalmente vacío o en '-', asumimos 0 sin borrar lo que escribe el usuario
+            if (Number.isFinite(parsed)) {
+              state[id] = parsed;
+              el.classList.remove('input-invalid');
+            } else {
+              state[id] = 0;
+              if (enforceClamp) {
+                el.value = '0';
+              }
+            }
+          }
+        });
+
+        computeStructure();
+        updateProbeUI(null, null);
+        renderAll();
+      }
+
+      // Escuchar cambios en tiempo real en todas las entradas
+      inputIds.forEach((id) => {
+        const el = inputs[id];
+        el.addEventListener('input', () => syncInputsAndRecalculate(false));
+        el.addEventListener('change', () => syncInputsAndRecalculate(true));
+      });
+
+      // Botón manual de cálculo
+      document.getElementById('recalcBtn').addEventListener('click', () => {
+        syncInputsAndRecalculate(true);
+      });
+
+      // Botón de restablecer valores por defecto
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        Object.keys(DEFAULTS).forEach((key) => {
+          state[key] = DEFAULTS[key];
+          if (key === 'E_val') {
+            inputs[key].value = '2.1e8';
+          } else if (key === 'I_val') {
+            inputs[key].value = '8.33e-5';
+          } else {
+            inputs[key].value = DEFAULTS[key].toFixed(1);
+          }
+          inputs[key].classList.remove('input-invalid');
+        });
+        hoverIndex = null;
+        computeStructure();
+        updateProbeUI(null, null);
+        renderAll();
+      });
+
+      // Vincular interacción de cursor en las 4 gráficas
+      bindChartInteraction(canvasN, 'N');
+      bindChartInteraction(canvasV, 'V');
+      bindChartInteraction(canvasM, 'M');
+      bindChartInteraction(canvasDef, 'Def');
+
+      // Redibujar ante cambios de tamaño de ventana o contenedor
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (resizeTimer) cancelAnimationFrame(resizeTimer);
+        resizeTimer = requestAnimationFrame(renderAll);
+      });
+
+      // Inicialización al cargar la página
+      window.addEventListener('load', () => {
+        computeStructure();
+        updateProbeUI(null, null);
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
