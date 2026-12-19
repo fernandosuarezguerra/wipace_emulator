@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIPACE · Vigas Hiperestáticas Interactivas</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 22px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Cabecera principal */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 880px;
+    }
+
+    .hero-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin-top: 6px;
+      font-size: 0.94rem;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+
+    /* Cuadrícula de tarjetas */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 18px;
+    }
+
+    .exercise-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .exercise-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+    }
+
+    .badge-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    /* Miniatura SVG de la viga (opcional al ampliar ejercicios) */
+    .thumb-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      overflow: hidden;
+    }
+
+    .thumb-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      flex-grow: 1;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Visor integrado en ventana modal */
+    .viewer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+    }
+
+    .viewer-modal.open {
+      display: flex;
+    }
+
+    .viewer-shell {
+      background-color: var(--bg-surface);
+      border-radius: 14px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    }
+
+    .viewer-bar {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .viewer-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .viewer-select {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .viewer-btn {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .viewer-btn:hover {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .viewer-btn.close-btn {
+      background-color: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .viewer-btn.close-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    .viewer-frame {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background-color: var(--bg-app);
+    }
+
+    /* Pie de página académico */
+    .footer {
+      margin-top: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px 12px 40px;
+      }
+      .hero {
+        padding: 20px 18px;
+      }
+      .hero h1 {
+        font-size: 1.25rem;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .viewer-modal {
+        padding: 0;
+      }
+      .viewer-shell {
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABECERA -->
+    <header class="hero">
+      <div class="hero-brand">
+        <div class="hero-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7h18"></path>
+            <path d="M3 7v10"></path>
+            <path d="M11 7l-3 5h6l-3-5z"></path>
+            <path d="M18 7l-3 5h6l-3-5z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>WIPACE · Cálculo Interactivo de Vigas Hiperestáticas</h1>
+          <p>Colección de ejercicios parametrizados de Resistencia de Materiales y Cálculo de Estructuras con representación interactiva en tiempo real.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- CATÁLOGO DE EJERCICIOS -->
+    <main>
+      <div id="cardsGrid" class="cards-grid"></div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+      <div>
+        <strong>WIPACE</strong> · Web Interactiva PAra el Cálculo de Estructuras (Proyecto de Innovación Docente · Universidad de Jaén)
+      </div>
+      <div>
+        Simuladores HTML5 / Canvas autocontenidos sin dependencias externas
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL DE VISTA INTEGRADA -->
+  <div id="viewerModal" class="viewer-modal" role="dialog" aria-modal="true" aria-label="Visor integrado de ejercicio">
+    <div class="viewer-shell">
+      <div class="viewer-bar">
+        <div class="viewer-nav">
+          <button type="button" id="prevExBtn" class="viewer-btn" title="Ejercicio anterior">← Anterior</button>
+          <select id="viewerSelect" class="viewer-select" aria-label="Seleccionar ejercicio"></select>
+          <button type="button" id="nextExBtn" class="viewer-btn" title="Siguiente ejercicio">Siguiente →</button>
+        </div>
+        <div class="viewer-nav">
+          <a id="openFullLink" href="#" class="viewer-btn" title="Abrir en página completa">Abrir página completa ↗</a>
+          <button type="button" id="closeViewerBtn" class="viewer-btn close-btn">Cerrar ✕</button>
+        </div>
+      </div>
+      <iframe id="viewerFrame" class="viewer-frame" title="Simulador de viga hiperestática"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         LISTA DE EJERCICIOS (FÁCILMENTE AMPLIABLE)
+         Para añadir un nuevo ejercicio en el futuro, basta con agregar un objeto
+         al final de este array EXERCISES con:
+           - id: número del ejercicio
+           - file: nombre del archivo HTML (ej. 'ejercicio_viga_9.html')
+           - title: título de la tarjeta
+           - desc: descripción breve del problema
+           - svg: (opcional) código <svg>...</svg> de miniatura; si se omite o se
+                  deja vacío (''), la tarjeta se mostrará limpiamente sin miniatura.
+         ========================================================================= */
+      const EXERCISES = [
+        {
+          id: 1,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_1.html',
+          title: 'Viga Hiperestática 1: Empotrada-Apoyada con Voladizo',
+          desc: 'Empotramiento en A, carga puntual vertical en el vano AB, apoyo móvil en B y carga uniformemente distribuida en el voladizo BC.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="34" y1="54" x2="286" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <line x1="34" y1="32" x2="34" y2="76" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M34 35L26 41M34 44L26 50M34 53L26 59M34 62L26 68M34 71L26 77" stroke="#0f172a" stroke-width="1.3"/>
+              <polygon points="204,55 195,69 213,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="199" cy="72" r="2" fill="#0f172a"/><circle cx="209" cy="72" r="2" fill="#0f172a"/>
+              <line x1="191" y1="75" x2="217" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="110" y1="16" x2="110" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="110,53 106,45 114,45" fill="#dc2626"/>
+              <text x="110" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <line x1="204" y1="28" x2="286" y2="28" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.4">
+                <line x1="204" y1="28" x2="204" y2="50"/><line x1="224" y1="28" x2="224" y2="50"/>
+                <line x1="245" y1="28" x2="245" y2="50"/><line x1="265" y1="28" x2="265" y2="50"/><line x1="286" y1="28" x2="286" y2="50"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="204,53 201,47 207,47"/><polygon points="224,53 221,47 227,47"/>
+                <polygon points="245,53 242,47 248,47"/><polygon points="265,53 262,47 268,47"/><polygon points="286,53 283,47 289,47"/>
+              </g>
+              <text x="245" y="23" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <text x="34" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="204" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="286" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 2,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_2.html',
+          title: 'Viga Hiperestática 2: Carga Distribuida y Puntual en Extremo',
+          desc: 'Empotramiento en A, carga uniformemente distribuida en el vano AB, apoyo móvil en B y carga puntual en el extremo libre C.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="34" y1="54" x2="282" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <line x1="34" y1="32" x2="34" y2="76" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M34 35L26 41M34 44L26 50M34 53L26 59M34 62L26 68M34 71L26 77" stroke="#0f172a" stroke-width="1.3"/>
+              <polygon points="200,55 191,69 209,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="195" cy="72" r="2" fill="#0f172a"/><circle cx="205" cy="72" r="2" fill="#0f172a"/>
+              <line x1="187" y1="75" x2="213" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="34" y1="28" x2="200" y2="28" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.4">
+                <line x1="34" y1="28" x2="34" y2="50"/><line x1="67" y1="28" x2="67" y2="50"/><line x1="100" y1="28" x2="100" y2="50"/>
+                <line x1="133" y1="28" x2="133" y2="50"/><line x1="167" y1="28" x2="167" y2="50"/><line x1="200" y1="28" x2="200" y2="50"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="34,53 31,47 37,47"/><polygon points="67,53 64,47 70,47"/><polygon points="100,53 97,47 103,47"/>
+                <polygon points="133,53 130,47 136,47"/><polygon points="167,53 164,47 170,47"/><polygon points="200,53 197,47 203,47"/>
+              </g>
+              <text x="117" y="23" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <line x1="282" y1="16" x2="282" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="282,53 278,45 286,45" fill="#dc2626"/>
+              <text x="282" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <text x="34" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="200" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="282" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 3,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_3.html',
+          title: 'Viga Hiperestática 3: Biempotrada con Apoyo Intermedio',
+          desc: 'Empotramientos en los extremos A y C, apoyo móvil intermedio en B, carga uniformemente distribuida en el vano AB y carga puntual en el vano BC.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="32" y1="54" x2="288" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <line x1="32" y1="32" x2="32" y2="76" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M32 35L24 41M32 44L24 50M32 53L24 59M32 62L24 68M32 71L24 77" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="288" y1="32" x2="288" y2="76" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M288 38L296 32M288 47L296 41M288 56L296 50M288 65L296 59M288 74L296 68" stroke="#0f172a" stroke-width="1.3"/>
+              <polygon points="148,55 139,69 157,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="143" cy="72" r="2" fill="#0f172a"/><circle cx="153" cy="72" r="2" fill="#0f172a"/>
+              <line x1="135" y1="75" x2="161" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="32" y1="28" x2="148" y2="28" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.4">
+                <line x1="32" y1="28" x2="32" y2="50"/><line x1="61" y1="28" x2="61" y2="50"/><line x1="90" y1="28" x2="90" y2="50"/>
+                <line x1="119" y1="28" x2="119" y2="50"/><line x1="148" y1="28" x2="148" y2="50"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="32,53 29,47 35,47"/><polygon points="61,53 58,47 64,47"/><polygon points="90,53 87,47 93,47"/>
+                <polygon points="119,53 116,47 122,47"/><polygon points="148,53 145,47 151,47"/>
+              </g>
+              <text x="90" y="23" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <line x1="212" y1="16" x2="212" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="212,53 208,45 216,45" fill="#dc2626"/>
+              <text x="212" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <text x="32" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="148" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="288" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 4,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_4.html',
+          title: 'Viga Hiperestática 4: Hipótesis Completa (Axiles, Cortantes y Momentos)',
+          desc: 'Empotramiento en A, apoyos móviles en B y C y voladizo CD, sometida a cargas verticales, fuerzas horizontales y momentos puntuales.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="26" y1="52" x2="274" y2="52" stroke="#0f172a" stroke-width="3.4"/>
+              <line x1="26" y1="32" x2="26" y2="72" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M26 35L19 41M26 44L19 50M26 53L19 59M26 62L19 68" stroke="#0f172a" stroke-width="1.3"/>
+              <polygon points="126,53 118,66 134,66" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="115" y1="69" x2="137" y2="69" stroke="#0f172a" stroke-width="1.7"/>
+              <polygon points="224,53 216,66 232,66" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="213" y1="69" x2="235" y2="69" stroke="#0f172a" stroke-width="1.7"/>
+              <line x1="70" y1="80" x2="70" y2="56" stroke="#dc2626" stroke-width="2.1"/>
+              <polygon points="70,53 66,60 74,60" fill="#dc2626"/>
+              <line x1="56" y1="41" x2="82" y2="41" stroke="#2563eb" stroke-width="1.9"/>
+              <polygon points="85,41 78,38 78,44" fill="#2563eb"/>
+              <path d="M114 48 A 13 13 0 1 1 138 48" stroke="#15803d" stroke-width="1.8" fill="none"/>
+              <polygon points="139,51 134,45 141,44" fill="#15803d"/>
+              <path d="M187 48 A 13 13 0 1 0 163 48" stroke="#15803d" stroke-width="1.8" fill="none"/>
+              <polygon points="162,51 160,44 167,45" fill="#15803d"/>
+              <line x1="224" y1="29" x2="274" y2="29" stroke="#7e22ce" stroke-width="1.7"/>
+              <g stroke="#7e22ce" stroke-width="1.3">
+                <line x1="224" y1="29" x2="224" y2="48"/><line x1="241" y1="29" x2="241" y2="48"/>
+                <line x1="257" y1="29" x2="257" y2="48"/><line x1="274" y1="29" x2="274" y2="48"/>
+              </g>
+              <line x1="277" y1="52" x2="303" y2="52" stroke="#2563eb" stroke-width="1.9"/>
+              <polygon points="306,52 299,49 299,55" fill="#2563eb"/>
+              <text x="26" y="88" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">A</text>
+              <text x="126" y="88" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">B</text>
+              <text x="224" y="88" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">C</text>
+              <text x="274" y="88" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">D</text>
+            </svg>`
+        },
+        {
+          id: 5,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_5.html',
+          title: 'Viga Hiperestática 5: Viga Continua con Carga Puntual y Distribuida',
+          desc: 'Apoyo fijo en A y apoyos móviles en B y C, con carga puntual vertical en el primer vano AB y carga uniformemente distribuida en el segundo vano BC.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="32" y1="54" x2="288" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <polygon points="32,55 22,74 42,74" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="18" y1="75" x2="46" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="168,55 159,69 177,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="163" cy="72" r="2" fill="#0f172a"/><circle cx="173" cy="72" r="2" fill="#0f172a"/>
+              <line x1="155" y1="75" x2="181" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="288,55 279,69 297,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="283" cy="72" r="2" fill="#0f172a"/><circle cx="293" cy="72" r="2" fill="#0f172a"/>
+              <line x1="275" y1="75" x2="301" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="92" y1="16" x2="92" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="92,53 88,45 96,45" fill="#dc2626"/>
+              <text x="92" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <line x1="168" y1="28" x2="288" y2="28" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.4">
+                <line x1="168" y1="28" x2="168" y2="50"/><line x1="198" y1="28" x2="198" y2="50"/><line x1="228" y1="28" x2="228" y2="50"/>
+                <line x1="258" y1="28" x2="258" y2="50"/><line x1="288" y1="28" x2="288" y2="50"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="168,53 165,47 171,47"/><polygon points="198,53 195,47 201,47"/><polygon points="228,53 225,47 231,47"/>
+                <polygon points="258,53 255,47 261,47"/><polygon points="288,53 285,47 291,47"/>
+              </g>
+              <text x="228" y="23" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <text x="32" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="168" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="288" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 6,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_6.html',
+          title: 'Viga Hiperestática 6: Viga Continua con Dos Cargas Distribuidas',
+          desc: 'Viga continua de dos vanos apoyada en A, B y C sometida a dos cargas uniformemente distribuidas independientes en los vanos AB y BC.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="32" y1="56" x2="288" y2="56" stroke="#0f172a" stroke-width="3.5"/>
+              <polygon points="32,57 22,75 42,75" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="18" y1="76" x2="46" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="176,57 167,70 185,70" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="171" cy="73" r="2" fill="#0f172a"/><circle cx="181" cy="73" r="2" fill="#0f172a"/>
+              <line x1="163" y1="76" x2="189" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="288,57 279,70 297,70" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="283" cy="73" r="2" fill="#0f172a"/><circle cx="293" cy="73" r="2" fill="#0f172a"/>
+              <line x1="275" y1="76" x2="301" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="32" y1="34" x2="176" y2="34" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.3">
+                <line x1="32" y1="34" x2="32" y2="52"/><line x1="68" y1="34" x2="68" y2="52"/><line x1="104" y1="34" x2="104" y2="52"/>
+                <line x1="140" y1="34" x2="140" y2="52"/><line x1="176" y1="34" x2="176" y2="52"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="32,55 29,49 35,49"/><polygon points="68,55 65,49 71,49"/><polygon points="104,55 101,49 107,49"/>
+                <polygon points="140,55 137,49 143,49"/><polygon points="176,55 173,49 179,49"/>
+              </g>
+              <text x="104" y="29" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <line x1="176" y1="22" x2="288" y2="22" stroke="#0284c7" stroke-width="1.8"/>
+              <line x1="176" y1="22" x2="176" y2="34" stroke="#64748b" stroke-width="1.3"/>
+              <g stroke="#0284c7" stroke-width="1.3">
+                <line x1="204" y1="22" x2="204" y2="52"/><line x1="232" y1="22" x2="232" y2="52"/>
+                <line x1="260" y1="22" x2="260" y2="52"/><line x1="288" y1="22" x2="288" y2="52"/>
+              </g>
+              <g fill="#0284c7">
+                <polygon points="204,55 201,49 207,49"/><polygon points="232,55 229,49 235,49"/>
+                <polygon points="260,55 257,49 263,49"/><polygon points="288,55 285,49 291,49"/>
+              </g>
+              <text x="232" y="17" fill="#0284c7" font-size="11" font-weight="700" text-anchor="middle">q2</text>
+              <text x="32" y="90" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="176" y="90" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="288" y="90" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 7,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_7.html',
+          title: 'Viga Hiperestática 7: Viga Continua con Dos Cargas Puntuales',
+          desc: 'Viga continua de dos vanos con apoyo fijo en A y móviles en B y C, sometida a dos cargas puntuales verticales en los vanos AB y BC.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="32" y1="54" x2="288" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <polygon points="32,55 22,74 42,74" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="18" y1="75" x2="46" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="172,55 163,69 181,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="167" cy="72" r="2" fill="#0f172a"/><circle cx="177" cy="72" r="2" fill="#0f172a"/>
+              <line x1="159" y1="75" x2="185" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="288,55 279,69 297,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="283" cy="72" r="2" fill="#0f172a"/><circle cx="293" cy="72" r="2" fill="#0f172a"/>
+              <line x1="275" y1="75" x2="301" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="88" y1="16" x2="88" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="88,53 84,45 92,45" fill="#dc2626"/>
+              <text x="88" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <line x1="238" y1="16" x2="238" y2="50" stroke="#ea580c" stroke-width="2.2"/>
+              <polygon points="238,53 234,45 242,45" fill="#ea580c"/>
+              <text x="238" y="13" fill="#ea580c" font-size="11" font-weight="700" text-anchor="middle">P2</text>
+              <text x="32" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="172" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="288" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        },
+        {
+          id: 8,
+          file: 'https://fernandosuarezguerra.github.io/wipace_emulator/ejercicio_viga_hiperest_8.html',
+          title: 'Viga Hiperestática 8: Voladizo con Carga Puntual y Momento en Extremo',
+          desc: 'Empotramiento en A, carga distribuida en el vano AB, apoyo móvil en B, y combinación de carga puntual y momento puntual en el extremo libre C.',
+          svg: `
+            <svg viewBox="0 0 320 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="32" y1="54" x2="262" y2="54" stroke="#0f172a" stroke-width="3.5"/>
+              <line x1="32" y1="32" x2="32" y2="76" stroke="#0f172a" stroke-width="3.2"/>
+              <path d="M32 35L24 41M32 44L24 50M32 53L24 59M32 62L24 68M32 71L24 77" stroke="#0f172a" stroke-width="1.3"/>
+              <polygon points="186,55 177,69 195,69" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+              <circle cx="181" cy="72" r="2" fill="#0f172a"/><circle cx="191" cy="72" r="2" fill="#0f172a"/>
+              <line x1="173" y1="75" x2="199" y2="75" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="32" y1="28" x2="186" y2="28" stroke="#7e22ce" stroke-width="1.8"/>
+              <g stroke="#7e22ce" stroke-width="1.4">
+                <line x1="32" y1="28" x2="32" y2="50"/><line x1="70" y1="28" x2="70" y2="50"/><line x1="109" y1="28" x2="109" y2="50"/>
+                <line x1="147" y1="28" x2="147" y2="50"/><line x1="186" y1="28" x2="186" y2="50"/>
+              </g>
+              <g fill="#7e22ce">
+                <polygon points="32,53 29,47 35,47"/><polygon points="70,53 67,47 73,47"/><polygon points="109,53 106,47 112,47"/>
+                <polygon points="147,53 144,47 150,47"/><polygon points="186,53 183,47 189,47"/>
+              </g>
+              <text x="109" y="23" fill="#7e22ce" font-size="11" font-weight="700" text-anchor="middle">q1</text>
+              <line x1="262" y1="16" x2="262" y2="50" stroke="#dc2626" stroke-width="2.2"/>
+              <polygon points="262,53 258,45 266,45" fill="#dc2626"/>
+              <text x="262" y="13" fill="#dc2626" font-size="11" font-weight="700" text-anchor="middle">P1</text>
+              <path d="M268 38 A 16 16 0 0 1 268 70" stroke="#15803d" stroke-width="2" fill="none"/>
+              <polygon points="266,71 273,68 271,62" fill="#15803d"/>
+              <text x="296" y="57" fill="#15803d" font-size="11" font-weight="700" text-anchor="middle">M1</text>
+              <text x="32" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+              <text x="186" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">B</text>
+              <text x="262" y="89" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">C</text>
+            </svg>`
+        }
+      ];
+
+      const cardsGrid = document.getElementById('cardsGrid');
+      const viewerModal = document.getElementById('viewerModal');
+      const viewerFrame = document.getElementById('viewerFrame');
+      const viewerSelect = document.getElementById('viewerSelect');
+      const openFullLink = document.getElementById('openFullLink');
+      const prevExBtn = document.getElementById('prevExBtn');
+      const nextExBtn = document.getElementById('nextExBtn');
+      const closeViewerBtn = document.getElementById('closeViewerBtn');
+
+      let currentViewerIdx = 0;
+
+      // Poblar dinámicamente el selector del visor integrado
+      EXERCISES.forEach((ex, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `Ejercicio ${ex.id}`;
+        viewerSelect.appendChild(opt);
+      });
+
+      function openViewer(idx) {
+        currentViewerIdx = (idx + EXERCISES.length) % EXERCISES.length;
+        const ex = EXERCISES[currentViewerIdx];
+        viewerSelect.value = String(currentViewerIdx);
+        viewerFrame.src = ex.file;
+        openFullLink.href = ex.file;
+        viewerModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeViewer() {
+        viewerModal.classList.remove('open');
+        viewerFrame.src = 'about:blank';
+        document.body.style.overflow = '';
+      }
+
+      function renderCards() {
+        cardsGrid.innerHTML = '';
+
+        EXERCISES.forEach((ex) => {
+          const card = document.createElement('article');
+          card.className = 'exercise-card';
+
+          const thumbHtml = ex.svg && ex.svg.trim()
+            ? `<div class="thumb-box" aria-hidden="true">${ex.svg}</div>`
+            : '';
+
+          card.innerHTML = `
+            <div class="card-top">
+              <span class="badge-num">Ejercicio ${ex.id}</span>
+            </div>
+            <h2 class="card-title">${ex.title}</h2>
+            ${thumbHtml}
+            <p class="card-desc">${ex.desc}</p>
+            <div class="card-actions">
+              <a href="${ex.file}" class="btn btn-primary">Abrir ejercicio →</a>
+              <button type="button" class="btn btn-outline quick-view-btn" data-id="${ex.id}" title="Abrir sin salir del índice">Vista rápida</button>
+            </div>
+          `;
+
+          cardsGrid.appendChild(card);
+        });
+
+        cardsGrid.querySelectorAll('.quick-view-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const exId = parseInt(btn.getAttribute('data-id'), 10);
+            const idx = EXERCISES.findIndex((item) => item.id === exId);
+            if (idx !== -1) openViewer(idx);
+          });
+        });
+      }
+
+      viewerSelect.addEventListener('change', () => {
+        openViewer(parseInt(viewerSelect.value, 10));
+      });
+
+      prevExBtn.addEventListener('click', () => openViewer(currentViewerIdx - 1));
+      nextExBtn.addEventListener('click', () => openViewer(currentViewerIdx + 1));
+      closeViewerBtn.addEventListener('click', closeViewer);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && viewerModal.classList.contains('open')) {
+          closeViewer();
+        }
+      });
+
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
